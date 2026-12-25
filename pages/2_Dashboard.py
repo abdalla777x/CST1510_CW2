@@ -5,6 +5,7 @@ Question: which group has the highest average?
 
 import streamlit as st
 
+from app_model.country import Country
 from app_model.db import connect_database
 from app_model.records import get_all_records
 from app_model.session import require_login
@@ -55,3 +56,13 @@ right.bar_chart(averages)
 
 st.subheader(f"Every row: {value}")
 st.line_chart(df[value].reset_index(drop=True))
+
+# one country, using the Country class
+st.subheader("Country facts")
+name = st.selectbox("Choose a country", df["country"])
+row = df[df["country"] == name].iloc[0]
+country = Country(row["country"], row["continent"], row["cases"], row["deaths"], row["population"])
+
+a, b = st.columns(2)
+a.metric("Death rate (%)", country.death_rate())
+b.metric("Cases per 1,000 people", country.cases_per_1000())
